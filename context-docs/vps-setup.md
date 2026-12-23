@@ -2,7 +2,7 @@
 
 Adam: start Claude in this repository on a computer that can log in to the VPS, and say:
 
-> Read context-docs/vps-setup.md and do step 1.
+> Read context-docs/vps-setup.md and do the next step.
 
 Everything below is for Claude.
 
@@ -14,9 +14,10 @@ Everything below is for Claude.
   ([pull request 9](https://github.com/aktaplin/portfolio25/pull/9)). It builds one
   container that serves the homepage to everyone and `/case-studies/` only with a
   username and password. Read `DEPLOYMENT.md` for how it works and how it is set up.
-- The container passed its tests locally. Nothing has been set up on the VPS yet, and
-  the deployment to it is untested.
-- Adam thinks at least one other application runs on the VPS. It must keep working.
+- The container passed its tests locally, including behind Traefik. Nothing has been set
+  up on the VPS yet, and the deployment to it is untested.
+- Step 1 is done, apart from the DNS records. Step 2 is next.
+- Another application already runs on the VPS behind Traefik. It must keep working.
 
 ## Rules
 
@@ -28,8 +29,7 @@ Everything below is for Claude.
 - Don't merge pull request 9 before step 3 is done. Merging to `master` deploys.
 - Step 1 is read-only. In later steps, show Adam the plan and get their go-ahead before
   you change the VPS, DNS, GitHub settings or the repository's visibility.
-- Before you edit an existing proxy or web server configuration, back it up. Test the new
-  configuration before you reload it, and check the other application afterwards.
+- After every change on the VPS, check that the other application still works.
 
 ## Step 1: look at the server, change nothing
 
@@ -51,9 +51,18 @@ thread "Move site to Hostinger with real password". The next steps depend on it.
 
 Follow "One-time setup" in `DEPLOYMENT.md`, adapted to what step 1 found:
 
-- Reuse the proxy that already handles HTTPS, if there is one. Add the site beside the
-  other application, and don't start a second proxy on ports 80 and 443.
-- If port 8080 is taken, choose another with `PORT` in `~/portfolio/.env`.
+- Traefik already handles HTTPS on the server. Use the labels in `compose.yml`; they are
+  settled, so don't add a file route. This also works with Traefik on the host network,
+  because the host can reach the container's own address. It was tested that way.
+- Don't edit or restart Traefik or the other application.
+- Read the existing application's labels to find Traefik's entrypoint name for port 443
+  and its certificate resolver name. Put them in `~/portfolio/.env` if they differ from
+  the defaults in `DEPLOYMENT.md`.
+- Leave `PUBLIC` out of `.env` for now. The site then stays invisible to Traefik and
+  requests no certificate, which would fail before the domain points at the server.
+
+Show Adam the plan first, including which user the deployment will log in as. Stop after
+this step and report what was set up, without passwords or keys.
 
 ## Step 3: try it before switching
 
@@ -69,13 +78,17 @@ Follow "One-time setup" in `DEPLOYMENT.md`, adapted to what step 1 found:
 Each of these is Adam's decision, in this order:
 
 1. Point the domain at the VPS. Change only the website records (the domain itself and
-   `www`). Leave nameservers, MX and other mail records alone, because email uses them.
-2. Once HTTPS works, repeat the checks from step 3 on the public address, and check that
+   `www`), and remove or update any AAAA records for them, or the certificate request can
+   fail. Leave nameservers, MX and other mail records alone, because email uses them.
+2. When both names resolve to the server, set `PUBLIC=true` in `~/portfolio/.env` and run
+   `docker compose up -d` in `~/portfolio`. Traefik then gets the certificate. Check that
+   the other application still opens.
+3. Once HTTPS works, repeat the checks from step 3 on the public address, and check that
    plain `http://` redirects to `https://`.
-3. Make the repository private. On GitHub's free plan this also takes down the old GitHub
+4. Make the repository private. On GitHub's free plan this also takes down the old GitHub
    Pages site.
-4. Merge pull request 9.
-5. Decide whether the old GitHub Pages address needs a redirect to the new one.
+5. Merge pull request 9.
+6. Decide whether the old GitHub Pages address needs a redirect to the new one.
 
 Then tell the project thread that the repository is private and the password works. One
 finished case study is waiting for both.

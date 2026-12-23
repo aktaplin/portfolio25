@@ -9,6 +9,7 @@ COPY . .
 RUN npm run build
 
 FROM httpd:2.4-alpine
+LABEL site=portfolio
 COPY server/site.conf conf/extra/site.conf
 RUN echo "Include conf/extra/site.conf" >> conf/httpd.conf && rm htdocs/index.html
 COPY --from=build /site/dist/ htdocs/

@@ -50,4 +50,6 @@ jobs:
           set -o pipefail
           docker save portfolio:latest | gzip | ssh server 'gunzip | docker load'
           scp compose.yml server:portfolio/compose.yml
-          ssh server 'cd portfolio && docker compose up -d --wait && docker image prune -f'
+          ssh server 'cd portfolio && docker compose up -d --wait'
+          # Removes this site's replaced versions only: the server runs other applications.
+          ssh server 'docker image prune -f --filter label=site=portfolio'

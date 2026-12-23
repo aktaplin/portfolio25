@@ -1,5 +1,6 @@
 # Runs the site on the server. `htpasswd`, the case study username and password, sits
-# beside this file on the server only. See DEPLOYMENT.md.
+# beside this file on the server only, as does `.env` with the settings used below.
+# See DEPLOYMENT.md.
 name: portfolio
 
 services:
@@ -7,8 +8,21 @@ services:
     image: portfolio:latest
     restart: unless-stopped
     ports:
-      # Reachable from the server itself only. The server's HTTPS proxy passes visitors on.
+      # For checks on the server itself. Visitors arrive through Traefik.
       - "127.0.0.1:${PORT:-8080}:80"
+    labels:
+      # Read by Traefik, the server's HTTPS proxy. It ignores the site until PUBLIC is
+      # true: before the domain points here, its certificate requests would fail.
+      traefik.enable: "${PUBLIC:-false}"
+      traefik.http.routers.portfolio.rule: "Host(`${SITE_DOMAIN:?}`) || Host(`www.${SITE_DOMAIN:?}`)"
+      traefik.http.routers.portfolio.entrypoints: "${TRAEFIK_ENTRYPOINT:-websecure}"
+      traefik.http.routers.portfolio.tls.certresolver: "${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      traefik.http.routers.portfolio.middlewares: "portfolio-www"
+      traefik.http.services.portfolio.loadbalancer.server.port: "80"
+      # www goes to the plain domain, so the site has one address and one login.
+      traefik.http.middlewares.portfolio-www.redirectregex.regex: '^https://www\.(.+)'
+      traefik.http.middlewares.portfolio-www.redirectregex.replacement: "https://$${1}"
+      traefik.http.middlewares.portfolio-www.redirectregex.permanent: "true"
     volumes:
       - type: bind
         source: ./htpasswd

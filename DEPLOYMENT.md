@@ -29,10 +29,10 @@ until it may be public.
 
 ## One-time setup
 
-The server needs Docker, a web address pointing at it, and an HTTPS proxy (such as Caddy,
-Traefik or nginx) that passes the site's visitors on to `127.0.0.1:8080`. HTTPS is
-required: without it the password travels unencrypted. To use another port, put
-`PORT=1234` in `~/portfolio/.env` on the server.
+The server needs Docker, and Traefik as its HTTPS proxy with the Docker provider on.
+Traefik finds the site through the labels in `compose.yml`, so its own configuration
+doesn't change and it isn't restarted. HTTPS is required: without it the password travels
+unencrypted.
 
 1. On the server, in the deployment user's home folder, create `portfolio/` and the
    password file. The command asks for the password; `guest` is the username.
@@ -43,9 +43,21 @@ required: without it the password travels unencrypted. To use another port, put
    ls -l ~/portfolio/htpasswd   # must be readable by everyone: -rw-r--r--
    ```
 
-2. Create an SSH key used only for deployment, for a user that may run Docker. That user
+2. Create `~/portfolio/.env` with the site's settings:
+
+| Name | Value |
+|---|---|
+| `SITE_DOMAIN` | The domain without `www`. Visitors to `www` are sent to it. |
+| `TRAEFIK_ENTRYPOINT` | Traefik's name for port 443, if it isn't `websecure` |
+| `TRAEFIK_CERTRESOLVER` | Traefik's name for its certificate resolver, if it isn't `letsencrypt` |
+| `PORT` | A free port for checks on the server itself, if 8080 is taken |
+| `PUBLIC` | `true` once the domain and `www` both point at the server. Until then leave it out: the site runs, but only the server itself can open it. |
+
+   After a change, run `docker compose up -d` in `~/portfolio`.
+
+3. Create an SSH key used only for deployment, for a user that may run Docker. That user
    has full control of the server through Docker, so keep the key only in GitHub.
-3. In GitHub, under Settings > Secrets and variables > Actions, add these secrets:
+4. In GitHub, under Settings > Secrets and variables > Actions, add these secrets:
 
 | Name | Value |
 |---|---|
