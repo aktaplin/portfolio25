@@ -1,15 +1,13 @@
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
-import { visibleEngagements } from '../content/profile'
-import SectionHead from './SectionHead'
-import EngagementCard from './EngagementCard'
+import { engagements } from '../content/profile'
+import SectionHead from '../components/SectionHead'
+import EngagementCard from '../components/EngagementCard'
 
-// `currentCaseStudyKey` matches the engagement keys in profile.js
+// `currentCaseStudyKey` matches the engagement keys in profile.js and engagements.js
 export default function CaseStudyNavigation({ currentCaseStudyKey }) {
   const navigate = useNavigate()
-  const { requestAccess } = useAuth()
 
-  const others = visibleEngagements.filter((e) => e.key !== currentCaseStudyKey)
+  const others = engagements.filter((e) => e.key !== currentCaseStudyKey)
   if (others.length === 0) return null
 
   return (
@@ -21,7 +19,7 @@ export default function CaseStudyNavigation({ currentCaseStudyKey }) {
             key={engagement.key}
             engagement={engagement}
             compact
-            onClick={() => requestAccess(() => navigate(engagement.href))}
+            onClick={() => navigate(engagement.href)}
           />
         ))}
       </div>

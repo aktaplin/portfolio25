@@ -22,9 +22,6 @@ test.describe('ImageOverlay', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      window.sessionStorage.setItem('portfolioAuth', 'authenticated')
-    })
     // Arrive from the homepage, as a visitor does.
     await page.goto('./')
     await page.getByRole('button', { name: /WEX|Mobility|innovation/i }).first().click()

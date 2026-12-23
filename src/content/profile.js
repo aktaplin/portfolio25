@@ -1,3 +1,9 @@
+import wexLogo from '../assets/logos/wex.svg'
+import wexBanner from '../assets/img/WEXBanner.png'
+
+// PUBLIC FILE: everything here ships in the homepage, which anyone can read.
+// Confidential text, images and hidden engagements belong in src/case-studies/.
+//
 // Single source of truth for site content.
 // Maps 1:1 onto CONTENT-INTAKE.md — fill that in, then transfer values here.
 //
@@ -27,6 +33,10 @@ export const hero = {
 }
 
 // Instrument: every engagement carries the same fields in the same order.
+// `href` is the page's address inside the password-protected /case-studies/ folder.
+// `art` is the public card image; it can differ from the banner on the page itself.
+// To take an engagement off the homepage, move its entry to `hiddenEngagements`
+// in src/case-studies/engagements.js.
 // `cardFields` is what appears on the homepage card; the full set drives case study pages.
 export const engagements = [
   {
@@ -41,34 +51,10 @@ export const engagements = [
     team: '8 designers',
     mandate: 'Strategic visioning',
     outcome: 'Roadmap pivot',
-    locked: true
-  },
-  {
-    key: 'verizon',
-    href: '/leadership-case-study/',
-    client: 'Verizon',
-    title: '+play',
-    summary: 'A story of leadership',
-    year: '2022–2024',
-    sector: 'Telecom',
-    span: '5 months',
-    team: '6 designers',
-    mandate: 'New product launch',
-    outcome: 'Full-scale redesign of MVP',
     locked: true,
-    // Temporarily hidden: removed from the homepage, "Other engagements" and
-    // its route redirects home. Set to false (or delete this line) to restore.
-    hidden: true
+    art: { logo: wexLogo, logoAlt: 'WEX', banner: wexBanner, bannerAlt: 'WEX fleet dashboard concept' }
   }
 ]
-
-// Engagements that should appear on the site. Anything flagged `hidden: true`
-// is left out of every listing and its case study route redirects home.
-export const visibleEngagements = engagements.filter((e) => !e.hidden)
-
-export function isEngagementHidden(key) {
-  return Boolean(engagementByKey(key)?.hidden)
-}
 
 // Field order is the signature — do not reorder per-engagement.
 // SPEC_FIELDS drives case study pages; CARD_FIELDS is the homepage subset.
@@ -88,13 +74,6 @@ export const CARD_FIELDS = [
   { key: 'outcome', label: 'Outcome', result: true }
 ]
 
-export const access = {
-  modalCopy: 'These case studies contain client-confidential work. Message me on LinkedIn and I\'ll send you the password.',
-  // Where the "Request the password" link points. Falls back to email if
-  // linkedin is unset; renders nothing if neither exists.
-  requestVia: 'linkedin'
-}
-
 export const writing = [
   {
     title: 'I built a baseball app and accidentally learned something about AI',
@@ -110,19 +89,4 @@ export const writing = [
 export function heroKicker() {
   const role = [identity.title, identity.employer].filter(Boolean).join(' · ')
   return [role, identity.location].filter(Boolean).join(' — ') || null
-}
-
-// Resolves where "Request the password" should point.
-export function accessRequestLink() {
-  if (access.requestVia === 'linkedin' && contact.linkedin) {
-    return { href: contact.linkedin, external: true }
-  }
-  if (contact.email) {
-    return { href: `mailto:${contact.email}?subject=Case%20study%20access`, external: false }
-  }
-  return contact.linkedin ? { href: contact.linkedin, external: true } : null
-}
-
-export function engagementByKey(key) {
-  return engagements.find((e) => e.key === key) || null
 }

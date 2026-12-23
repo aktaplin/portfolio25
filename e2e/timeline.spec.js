@@ -1,15 +1,7 @@
 import { test, expect } from '@playwright/test'
 
-async function authenticate(page) {
-  await page.addInitScript(() => {
-    window.sessionStorage.setItem('portfolioAuth', 'authenticated')
-  })
-}
-
 async function gotoWexCaseStudy(page) {
-  await authenticate(page)
   await page.goto('/')
-  // Navigate through the real SPA route (authenticated, so no modal).
   await page.getByRole('button', { name: /WEX|Mobility|innovation/i }).first().click()
   await page.waitForURL(/innovation-transformation-WEX/)
   await expect(page.locator('.timeline')).toBeVisible()

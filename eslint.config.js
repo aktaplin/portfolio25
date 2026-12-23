@@ -15,7 +15,7 @@ export default defineConfig([
     ],
     languageOptions: {
       ecmaVersion: 2020,
-      globals: globals.browser,
+      globals: { ...globals.browser, __SITE_BASE__: 'readonly' },
       parserOptions: {
         ecmaVersion: 'latest',
         ecmaFeatures: { jsx: true },
@@ -27,8 +27,8 @@ export default defineConfig([
     },
   },
   {
-    // Node-context files: Playwright config and e2e specs.
-    files: ['playwright.config.js', 'e2e/**/*.js'],
+    // Node-context files: Playwright config, e2e specs and scripts.
+    files: ['playwright.config.js', 'e2e/**/*.js', 'scripts/**/*.js'],
     languageOptions: {
       globals: { ...globals.node, ...globals.browser },
     },

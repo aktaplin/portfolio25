@@ -14,12 +14,6 @@ textarea:focus-visible {
   outline-offset: 3px;
   border-radius: 2px;
 }
-/* Password input keeps its custom focus treatment */
-.password-input:focus-visible {
-  outline: none;
-  outline-offset: 0;
-}
-
 /* ── SITE HEADER ── */
 .site-header {
   position: sticky; top: 0; z-index: 100;
@@ -755,140 +749,6 @@ textarea:focus-visible {
   border-top: var(--border);
 }
 
-/* ── PASSWORD MODAL ── */
-.password-modal-overlay {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(13,13,11,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-  padding: var(--space-4);
-  backdrop-filter: blur(4px);
-}
-.password-modal {
-  background: var(--white);
-  border: var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 20px 60px rgba(13,13,11,0.15);
-  max-width: 400px;
-  width: 100%;
-  max-height: 90vh;
-  overflow: hidden;
-}
-.password-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) var(--space-4) 0;
-}
-.password-modal-title {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 600;
-  color: var(--ink);
-  margin: 0;
-}
-.password-modal-close {
-  background: none;
-  border: none;
-  font-size: 24px;
-  color: var(--ink);
-  padding: 0;
-  width: 32px; height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius);
-  transition: background-color 0.2s var(--ease);
-}
-.password-modal-close:hover { background-color: var(--off); }
-.password-modal-content {
-  padding: var(--space-4);
-}
-.password-modal-description {
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  color: var(--ink-60);
-  margin: 0 0 var(--space-4) 0;
-}
-.password-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.password-input-group {
-  display: flex;
-  flex-direction: column;
-}
-.password-input {
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  padding: 12px 16px;
-  border: var(--border);
-  border-radius: var(--radius);
-  background-color: var(--white);
-  color: var(--ink);
-  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
-}
-.password-input:focus {
-  outline: none;
-  border-color: var(--steel);
-  box-shadow: 0 0 0 3px rgba(26,58,92,0.1);
-}
-.password-input:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.password-error {
-  font-size: var(--text-sm);
-  color: var(--signal);
-  padding: 8px 12px;
-  background-color: rgba(var(--signal-rgb),0.06);
-  border: 1px solid rgba(var(--signal-rgb),0.2);
-  border-radius: var(--radius);
-}
-.password-modal-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-start;
-  align-items: center;
-}
-.password-button {
-  font-family: var(--font-cond);
-  font-weight: 500;
-  font-size: var(--text-xs);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 12px 24px;
-  border-radius: var(--radius);
-  border: none;
-  transition: all 0.2s var(--ease);
-}
-.password-button:disabled { cursor: not-allowed; opacity: 0.6; }
-.password-button-primary {
-  background-color: var(--steel);
-  color: white;
-}
-.password-button-primary:hover:not(:disabled) {
-  background: var(--steel-dark);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(26,58,92,0.25);
-}
-.password-link-cancel {
-  background: none;
-  border: none;
-  color: var(--ink-60);
-  font-family: var(--font-cond);
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 0;
-}
-.password-link-cancel:hover:not(:disabled) { color: var(--ink); }
-.password-link-cancel:disabled { opacity: 0.5; cursor: not-allowed; }
-
 /* ── ACTIVITY MODAL ── */
 .activity-modal-overlay {
   position: fixed;
@@ -1430,25 +1290,6 @@ button:disabled { cursor: not-allowed; }
   letter-spacing: 0.1em;
   color: var(--slate);
 }
-
-/* ── PASSWORD MODAL: how to actually get in ── */
-.password-modal-request {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-cond);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--steel);
-  text-decoration: none;
-  margin: 0 0 var(--space-3) 0;
-  border-bottom: 1px solid var(--ink-20);
-  padding-bottom: 3px;
-  transition: border-color 0.2s var(--ease);
-}
-.password-modal-request:hover { border-bottom-color: var(--steel); }
 
 /* ── INSTRUMENT RESPONSIVE ── */
 @media (max-width: 900px) {

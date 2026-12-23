@@ -41,14 +41,14 @@ Want me to swap or add it? ____________
 
 | Decision | Outcome |
 |---|---|
-| Contact channel | LinkedIn only. No email published anywhere, including the password modal. |
-| Password requests | Route to `linkedin.com/in/aktaplin` via "Request the password". |
+| Contact channel | LinkedIn only. No email published anywhere, including the password page. |
+| Password requests | Route to `linkedin.com/in/aktaplin` via "Request access" on the password page (`public/password-needed.html`). |
 | Availability line | Omitted. |
 | Résumé link | None. |
 | Title / location | `Design Leader` — `St. Helena, CA` |
 | Hero copy | Display + lede as edited in `profile.js`. |
 | Team field | Counts only — `8 designers` / `6 designers`. |
-| Serif | Libre Baskerville retreats to long-form prose: case study body, intro leads, pullquotes, modal text. All headings are Barlow Condensed. |
+| Serif | Libre Baskerville retreats to long-form prose: case study body, intro leads, pullquotes. All headings are Barlow Condensed. |
 | Expertise section | Kept as-is, three columns. |
 | Spec block | Six fields, between title and banner on case study pages. |
 | Work section | Full-bleed ink band `#0E1419` — the one inversion on the page. |
@@ -63,8 +63,8 @@ Want me to swap or add it? ____________
 
 Everything above is one edit in `src/content/profile.js`:
 
-- **Publish an email** — set `contact.email`. It becomes the primary contact action and
-  the password modal switches to a mailto automatically (`accessRequestLink()` handles it).
+- **Publish an email** — set `contact.email`. It becomes the primary contact action. The
+  password page keeps its LinkedIn link; edit `public/password-needed.html` to change that.
 - **Add a résumé** — set `contact.resume` to a path in `public/` or an external URL. The
   button appears.
 - **Add an availability line** — set `contact.availability`.

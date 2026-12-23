@@ -1,19 +1,19 @@
-import './App.css'
-import Navigation from './components/Navigation'
-import { InlineImageContainer } from './components/ActivityModal'
-import ActivityTimeline from './components/ActivityTimeline'
-import CaseStudyNavigation from './components/CaseStudyNavigation'
-import Footer from './components/Footer'
-import SectionHead from './components/SectionHead'
-import SpecBlock from './components/SpecBlock'
-import { useReveal } from './hooks/useReveal'
-import { engagementByKey } from './content/profile'
-import verizonLogo from './assets/logos/verizon.svg'
-import activity1Image from './assets/img/+play-enhancement.png'
-import activity2Image from './assets/img/+play-mvp.png'
-import playShopImage from './assets/img/+play-shop.png'
-import playDiscoverImage from './assets/img/+play-discover.png'
-import playBanner from './assets/img/+playBanner.png'
+import '../App.css'
+import Navigation from '../components/Navigation'
+import { InlineImageContainer } from '../components/ActivityModal'
+import ActivityTimeline from '../components/ActivityTimeline'
+import CaseStudyNavigation from './CaseStudyNavigation'
+import Footer from '../components/Footer'
+import SectionHead from '../components/SectionHead'
+import SpecBlock from '../components/SpecBlock'
+import { useReveal } from '../hooks/useReveal'
+import { engagementByKey } from './engagements'
+import verizonLogo from '../assets/logos/verizon.svg'
+import activity1Image from './img/+play-enhancement.png'
+import activity2Image from './img/+play-mvp.png'
+import playShopImage from './img/+play-shop.png'
+import playDiscoverImage from './img/+play-discover.png'
+import playBanner from './img/+playBanner.png'
 
 const activitiesData = {
   'activity-1': {
@@ -132,7 +132,7 @@ const activitiesData = {
   }
 }
 
-export default function LeadershipCaseStudy() {
+export default function VerizonCaseStudy() {
   useReveal()
   return (
     <div className="case-study-page">
