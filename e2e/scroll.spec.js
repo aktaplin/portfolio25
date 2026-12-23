@@ -59,6 +59,10 @@ test.describe('ScrollManager', () => {
     await wexCard(page).click()
     await page.waitForURL(/innovation-transformation-WEX/)
 
+    // The URL changes just before the case study renders, so wait for the page
+    // itself or the first reading can still be the homepage's offset.
+    await page.locator('.timeline').waitFor()
+
     // Two readings ~one frame apart. A smooth glide would still be moving.
     const a = await page.evaluate(() => window.scrollY)
     await page.waitForTimeout(60)

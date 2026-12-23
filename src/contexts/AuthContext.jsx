@@ -1,17 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { verifyPassword, AuthSession } from '../config/auth'
 import { AuthContext } from './auth'
 
 export function AuthProvider({ children }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  // Read the stored session during the first render, not in an effect. Child
+  // effects run first, so ProtectedRoute would see a signed-in visitor as signed
+  // out and open the password modal.
+  const [isAuthenticated, setIsAuthenticated] = useState(() => AuthSession.isAuthenticated())
   const [isLoading, setIsLoading] = useState(false)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
   const [pendingNavigation, setPendingNavigation] = useState(null)
-
-  // Check for existing session on mount
-  useEffect(() => {
-    setIsAuthenticated(AuthSession.isAuthenticated())
-  }, [])
 
   const authenticate = async (password) => {
     setIsLoading(true)

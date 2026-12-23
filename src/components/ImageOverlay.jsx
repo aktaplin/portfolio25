@@ -1,52 +1,32 @@
-import React from 'react'
+import { useEffect } from 'react'
 
 export default function ImageOverlay({ isOpen, onClose, imageSrc, imageAlt, caption }) {
+  // Hooks must run on every render, so these stay above the early return.
+  // Otherwise closing the overlay skips their cleanup and the page stays locked.
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
+  // Prevent body scroll while the overlay is open
+  useEffect(() => {
+    if (!isOpen) return
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [isOpen])
+
   if (!isOpen) return null
 
   const handleBackdropClick = (e) => {
-    if (e.target === e.currentTarget) {
-      // Force restore scroll immediately
-      document.body.style.overflow = ''
-      onClose()
-    }
+    if (e.target === e.currentTarget) onClose()
   }
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Escape') {
-      onClose()
-    }
-  }
-
-  React.useEffect(() => {
-    if (isOpen) {
-      // Store the current overflow value
-      const originalOverflow = document.body.style.overflow
-      
-      document.addEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = 'hidden'
-      
-      return () => {
-        document.removeEventListener('keydown', handleKeyDown)
-        // Restore the original overflow value
-        document.body.style.overflow = originalOverflow || ''
-      }
-    }
-  }, [isOpen])
-
-  // Also ensure scroll is restored when component unmounts
-  React.useEffect(() => {
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [])
 
   return (
     <div className="image-overlay" onClick={handleBackdropClick}>
       <div className="image-overlay-content">
-        <button className="image-overlay-close" onClick={() => {
-          document.body.style.overflow = ''
-          onClose()
-        }}>
+        <button className="image-overlay-close" onClick={onClose}>
           ×
         </button>
         <div className="image-overlay-image-container">
