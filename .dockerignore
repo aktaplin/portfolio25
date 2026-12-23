@@ -1,0 +1,10 @@
+# Only what the build needs goes into the container.
+*
+!package.json
+!package-lock.json
+!index.html
+!*.config.js
+!case-studies
+!public
+!server
+!src

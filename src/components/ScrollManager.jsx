@@ -7,7 +7,33 @@ import { useLocation, useNavigationType } from 'react-router-dom'
 // Hung off window so a Vite HMR module reload doesn't wipe it mid-session —
 // otherwise restoration appears broken in dev for reasons that have nothing
 // to do with the logic.
-const positions = (window.__scrollPositions ??= new Map())
+const positions = (window.__scrollPositions ??= new Map(savedPositions()))
+
+// The homepage and the case studies are separate pages, so going back between
+// them reloads this module. Offsets are parked in sessionStorage on the way out
+// and picked up again only on back, forward or refresh: a fresh visit starts at
+// the top.
+function storageKey() {
+  return `scrollPositions:${import.meta.env.BASE_URL}`
+}
+
+function savedPositions() {
+  const type = performance.getEntriesByType('navigation')[0]?.type
+  if (type !== 'back_forward' && type !== 'reload') return []
+  try {
+    return JSON.parse(sessionStorage.getItem(storageKey())) ?? []
+  } catch {
+    return []
+  }
+}
+
+window.addEventListener('pagehide', () => {
+  try {
+    sessionStorage.setItem(storageKey(), JSON.stringify([...positions]))
+  } catch {
+    // Storage is full or blocked: going back starts at the top.
+  }
+})
 
 // True while we're re-applying a restored offset, so the scroll listener
 // below doesn't write our own intermediate (possibly clamped) values back

@@ -4,60 +4,44 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a React + Vite portfolio project configured for deployment to GitHub Pages. The project uses modern React (v19.1.0) with Vite as the build tool and includes ESLint for code quality.
+This is a React + Vite portfolio project deployed as a container on a Hostinger VPS. The project uses modern React (v19.1.0) with Vite as the build tool and includes ESLint for code quality.
 
 ## Development Commands
 
-- `npm run dev` - Start development server with hot module replacement
-- `npm run build` - Build for production (outputs to `dist/`)
+- `npm run dev` - Start the homepage development server with hot module replacement
+- `npm run dev:case-studies` - Same for the case studies; run beside `npm run dev`
+- `npm run build` - Build homepage and case studies for production (outputs to `dist/`)
 - `npm run lint` - Run ESLint to check code quality
-- `npm run preview` - Preview production build locally
-- ~~`npm run deploy` - Deploy to GitHub Pages using gh-pages~~ (deprecated - use GitHub Actions)
+- `npm run preview` - Preview production build locally, with a password on the case studies
+- `npm run test:e2e` - Run the Playwright tests against a production build
 
 ## Project Structure
 
 - `src/` - React application source code
-  - `App.jsx` - Main application component
+  - `App.jsx` - Public homepage
+  - `case-studies/` - CONFIDENTIAL pages, images and hidden engagements; never import from here in homepage code
+  - `content/profile.js` - Homepage content; everything in it is public
   - `main.jsx` - Application entry point with React root mounting
   - `assets/` - Static assets (images, icons)
   - `App.css` and `index.css` - Styling files
+- `case-studies/` - HTML entry point of the case studies build
 - `public/` - Static files served directly
 - `dist/` - Build output directory (generated)
 
 ## Configuration
 
-- **Vite**: Configured with React plugin and GitHub Pages base path (`/portfolio25/`)
+- **Vite**: `vite.config.js` builds the homepage, `vite.case-studies.config.js` the case studies; shared paths are in `site.config.js`
 - **ESLint**: Uses modern flat config with React hooks and React refresh plugins
-- **Deployment**: Automated GitHub Actions workflow deploys to GitHub Pages
+- **Deployment**: GitHub Actions builds the site's container and runs it on a Hostinger VPS
 
 ## Deployment
 
-The project uses GitHub Actions for automated deployment to GitHub Pages. The workflow is configured in `.github/workflows/deploy.yml`.
-
-### Deployment Process:
-1. **Automatic**: Any push to `master` branch triggers deployment
-2. **Manual**: Can be triggered via GitHub Actions "workflow_dispatch"
-3. **Build**: GitHub Actions runs `npm install` and `npm run build`
-4. **Deploy**: Built files from `dist/` are pushed to `gh-pages` branch
-5. **Serve**: GitHub Pages serves the site from `gh-pages` branch
-
-### GitHub Pages Settings Required:
-- **Source**: "Deploy from a branch"
-- **Branch**: "gh-pages" 
-- **Folder**: "/ (root)"
-
-### Live Site:
-- URL: https://aktaplin.github.io/portfolio25/
-
-### Troubleshooting Deployment:
-- If `gh-pages` npm package fails (Windows file locking issues), use GitHub Actions workflow
-- If GitHub Actions times out, ensure Node.js version is 18 and use fast install flags
-- For blank pages or 404 errors, check GitHub Pages source settings point to `gh-pages` branch
-- Deployment typically takes 2-5 minutes to complete and propagate
+Any push to `master` deploys through `.github/workflows/deploy.yml`. See `DEPLOYMENT.md` for
+the setup, the case study password and how to add a case study.
 
 ## Key Technical Details
 
 - Uses ES modules and modern JavaScript features
 - React strict mode enabled in development
-- Base path set for GitHub Pages deployment at `/portfolio25/`
+- Homepage and case studies are separate pages; links between them are full page loads
 - ESLint configured to ignore unused variables with uppercase pattern (`^[A-Z_]`)

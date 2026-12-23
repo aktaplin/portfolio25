@@ -1,31 +1,51 @@
+import { readdirSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
 
-const CASE_STUDY = 'innovation-transformation-WEX/'
+const files = readdirSync('dist', { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile())
+  .map((f) => `${f.parentPath}/${f.name}`.replace(/^dist\//, ''))
+const caseStudyFiles = files.filter((f) => f.startsWith('case-studies/'))
+const publicFiles = files.filter((f) => !f.startsWith('case-studies/'))
 
-const passwordModal = (page) => page.getByRole('dialog', { name: 'Protected case study' })
-const caseStudy = (page) => page.locator('.timeline')
+test.describe('signed out', () => {
+  // Plain fetch, because Playwright's own requests carry the preview password.
+  const status = async (baseURL, path) => (await fetch(new URL(encodeURI(path), baseURL))).status
 
-test.describe('case study password gate', () => {
-  test('refreshing while signed in does not ask for the password again', async ({ page }) => {
-    await page.goto(CASE_STUDY)
-    await expect(passwordModal(page)).toBeVisible()
-
-    // Store what a successful sign-in stores, then refresh.
-    await page.evaluate(() => window.sessionStorage.setItem('portfolioAuth', 'authenticated'))
-    await page.reload()
-
-    await expect(caseStudy(page)).toBeVisible()
-    await expect(passwordModal(page)).toHaveCount(0)
+  test('the homepage is open', async ({ baseURL }) => {
+    for (const file of publicFiles) expect(await status(baseURL, file), file).toBe(200)
   })
 
-  test('a signed-out visitor is asked for the password and sees no content', async ({ page }) => {
-    await page.goto(CASE_STUDY)
-
-    await expect(passwordModal(page)).toBeVisible()
-    await expect(caseStudy(page)).toHaveCount(0)
-
-    await page.reload()
-    await expect(passwordModal(page)).toBeVisible()
-    await expect(caseStudy(page)).toHaveCount(0)
+  test('every case study file is refused, images and scripts included', async ({ baseURL }) => {
+    expect(caseStudyFiles.some((f) => f.endsWith('.js'))).toBe(true)
+    expect(caseStudyFiles.some((f) => f.endsWith('.png'))).toBe(true)
+    for (const file of [...caseStudyFiles, 'case-studies/innovation-transformation-WEX/']) {
+      expect(await status(baseURL, file), file).toBe(401)
+    }
   })
+
+  test('nothing but the homepage is in the public files', async () => {
+    const images = publicFiles.filter((f) => /\.(png|jpe?g)$/.test(f)).map((f) => f.replace(/^assets\/|-[\w-]{8}(?=\.)/g, ''))
+    expect(images.sort()).toEqual([
+      'Pru_RGB.png', 'WEXBanner.png', 'adam-r2.jpg', 'favicon.jpg', 'mercedes.png', 'microsoft.png', 'statefarm.png'
+    ])
+  })
+})
+
+test('a case study opens and refreshes with the password', async ({ page }) => {
+  await page.goto('/case-studies/innovation-transformation-WEX/')
+  await expect(page.locator('.timeline')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('.timeline')).toBeVisible()
+})
+
+test('a hidden case study goes to the homepage', async ({ page }) => {
+  await page.goto('/case-studies/leadership-case-study/')
+  await page.waitForURL((url) => url.pathname === '/')
+})
+
+test('section links on a case study lead to that homepage section', async ({ page }) => {
+  await page.goto('/case-studies/innovation-transformation-WEX/')
+  await page.getByRole('link', { name: 'About' }).click()
+  await page.waitForURL(/\/#about$/)
+  await expect(page.locator('#about')).toBeInViewport()
 })

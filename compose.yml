@@ -1,0 +1,18 @@
+# Runs the site on the server. `htpasswd`, the case study username and password, sits
+# beside this file on the server only. See DEPLOYMENT.md.
+name: portfolio
+
+services:
+  site:
+    image: portfolio:latest
+    restart: unless-stopped
+    ports:
+      # Reachable from the server itself only. The server's HTTPS proxy passes visitors on.
+      - "127.0.0.1:${PORT:-8080}:80"
+    volumes:
+      - type: bind
+        source: ./htpasswd
+        target: /usr/local/apache2/private/htpasswd
+        read_only: true
+        bind:
+          create_host_path: false

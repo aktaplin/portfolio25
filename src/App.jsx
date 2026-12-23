@@ -1,20 +1,16 @@
 import './App.css'
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
-import CaseStudy from './CaseStudy'
-import LeadershipCaseStudy from './LeadershipCaseStudy'
-import { AuthProvider } from './contexts/AuthContext'
-import { useAuth } from './hooks/useAuth'
-import PasswordModal from './components/PasswordModal'
+import { useEffect } from 'react'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Navigation from './components/Navigation'
 import ScrollManager from './components/ScrollManager'
 import AnalyticsPageView from './components/AnalyticsPageView'
 import Footer from './components/Footer'
 import ContactSection from './components/ContactSection'
-import ProtectedRoute from './components/ProtectedRoute'
 import EngagementCard from './components/EngagementCard'
 import SectionHead from './components/SectionHead'
+import { caseStudyUrl } from './siteUrls'
 import { useReveal } from './hooks/useReveal'
-import { hero, visibleEngagements, writing, heroKicker, isEngagementHidden } from './content/profile'
+import { hero, engagements, writing, heroKicker } from './content/profile'
 import adamPortrait from './assets/img/adam-r2.jpg'
 import fordLogo from './assets/logos/ford.svg'
 import mastercardLogo from './assets/logos/mastercard.svg'
@@ -117,14 +113,15 @@ function SkillsSection() {
 }
 
 function Homepage() {
-  const { requestAccess } = useAuth()
-  const navigate = useNavigate()
   const kicker = heroKicker()
   useReveal()
 
-  const handleEngagementClick = (url) => {
-    requestAccess(() => navigate(url))
-  }
+  // Section links on the case study pages arrive here as /#work. The section
+  // doesn't exist until React has rendered, so the browser can't jump to it.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
 
   return (
     <div className="homepage">
@@ -152,11 +149,12 @@ function Homepage() {
         <div className="wrap">
           <SectionHead label="Work">Delivering results in complex environments</SectionHead>
           <div className="engagements">
-            {visibleEngagements.map((e) => (
+            {engagements.map((e) => (
               <EngagementCard
                 key={e.key}
                 engagement={e}
-                onClick={() => handleEngagementClick(e.href)}
+                // A full page load, so the server asks for the password.
+                onClick={() => window.location.assign(caseStudyUrl(e.href))}
               />
             ))}
           </div>
@@ -231,31 +229,15 @@ function Homepage() {
 }
 
 
-function AppContent() {
-  return (
-    <Routes>
-      <Route path="/" element={<Homepage />} />
-      <Route path="/innovation-transformation-WEX/" element={<ProtectedRoute><CaseStudy /></ProtectedRoute>} />
-      <Route
-        path="/leadership-case-study/"
-        element={isEngagementHidden('verizon')
-          ? <Navigate to="/" replace />
-          : <ProtectedRoute><LeadershipCaseStudy /></ProtectedRoute>}
-      />
-    </Routes>
-  )
-}
-
 function App() {
   return (
-    <AuthProvider>
-      <Router basename="/portfolio25">
-        <ScrollManager />
-        <AnalyticsPageView />
-        <AppContent />
-        <PasswordModal />
-      </Router>
-    </AuthProvider>
+    <Router basename={import.meta.env.BASE_URL}>
+      <ScrollManager />
+      <AnalyticsPageView />
+      <Routes>
+        <Route path="/" element={<Homepage />} />
+      </Routes>
+    </Router>
   )
 }
 

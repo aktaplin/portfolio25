@@ -1,16 +1,7 @@
 import { CARD_FIELDS } from '../content/profile'
-import wexLogo from '../assets/logos/wex.svg'
-import verizonLogo from '../assets/logos/verizon.svg'
-import wexBanner from '../assets/img/WEXBanner.png'
-import playBanner from '../assets/img/+playBanner.png'
-
-const ENGAGEMENT_ART = {
-  wex:     { logo: wexLogo,     logoAlt: 'WEX',     banner: wexBanner,  bannerAlt: 'WEX fleet dashboard concept' },
-  verizon: { logo: verizonLogo, logoAlt: 'Verizon', banner: playBanner, bannerAlt: 'Verizon +play interface' }
-}
 
 export default function EngagementCard({ engagement, onClick, compact = false }) {
-  const art = ENGAGEMENT_ART[engagement.key] || {}
+  const art = engagement.art || {}
   const fields = CARD_FIELDS
     .map((f) => ({ ...f, value: engagement[f.key] }))
     .filter((f) => f.value)

@@ -20,14 +20,14 @@ Combines design leadership (13 years, 8- and 6-person teams, strategic visioning
 
 ## Operating Context
 
-- Deployed as a static site on GitHub Pages via GitHub Actions (push to `master` auto-deploys); see CLAUDE.md for the deployment workflow.
+- Deployed as a container on a Hostinger VPS via GitHub Actions (push to `master` auto-deploys); see DEPLOYMENT.md.
 - Two engagements are documented in `src/content/profile.js`: WEX (Mobility Vision 2027, strategic visioning, 2025) and Verizon (+play, new product launch/MVP redesign, 2022–2024).
-- Case study detail pages are password-protected client-side (`src/config/auth.js`, `PASSWORD_SYSTEM.md`); the homepage itself is fully public.
+- Case study detail pages are password-protected by the server (`DEPLOYMENT.md`); the homepage itself is fully public.
 - Content is centralized in `src/content/profile.js` as a single source of truth — `null` fields render as nothing rather than placeholder text (see `CONTENT-INTAKE.md`).
 
 ## Capabilities and Constraints
 
-- Contact is LinkedIn-only by deliberate choice — no email is published anywhere, including the password-request modal. Password requests route to `linkedin.com/in/aktaplin`.
+- Contact is LinkedIn-only by deliberate choice — no email is published anywhere, including the password-request page. Password requests route to `linkedin.com/in/aktaplin`.
 - No résumé is linked; no availability line is shown. Both are intentional omissions, not gaps.
 - Two case studies is currently thin for the spec-block grid's intended rhythm; a third engagement is an open item (see `CONTENT-INTAKE.md`), not yet committed.
 - Engagement "year" fields for both existing case studies are still unset — an open content gap, not a product decision.
