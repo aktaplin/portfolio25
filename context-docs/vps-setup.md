@@ -57,7 +57,9 @@ Follow "One-time setup" in `DEPLOYMENT.md`, adapted to what step 1 found:
 
 ## Step 3: try it before switching
 
-1. Run the "Deploy" workflow on GitHub from this branch, not from `master`.
+1. Run the deploy workflow from this branch, not from `master`:
+   `gh workflow run deploy.yml --ref claude/project-thread-fwb7ph`. GitHub may still list
+   it under its old name, "Deploy to GitHub Pages".
 2. On the server, check that the homepage opens on `127.0.0.1:8080`, and that a page and
    an image under `/case-studies/` answer 401 without the password and 200 with it. Let
    Adam enter the password.
