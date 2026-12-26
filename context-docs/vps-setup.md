@@ -16,7 +16,7 @@ Everything below is for Claude.
   username and password. Read `DEPLOYMENT.md` for how it works and how it is set up.
 - The container passed its tests locally, including behind Traefik. Nothing has been set
   up on the VPS yet, and the deployment to it is untested.
-- Step 1 is done, apart from the DNS records. Step 2 is next.
+- Step 1 is done, including the DNS check. Step 2 is next.
 - Another application already runs on the VPS behind Traefik. It must keep working.
 
 ## Rules
@@ -58,6 +58,8 @@ Follow "One-time setup" in `DEPLOYMENT.md`, adapted to what step 1 found:
 - Read the existing application's labels to find Traefik's entrypoint name for port 443
   and its certificate resolver name. Put them in `~/portfolio/.env` if they differ from
   the defaults in `DEPLOYMENT.md`.
+- `SSH_HOST` must be an address GitHub can reach: the server's public one, not a
+  Tailscale address from the SSH config. SSH has to accept connections from outside too.
 - Leave `PUBLIC` out of `.env` for now. The site then stays invisible to Traefik and
   requests no certificate, which would fail before the domain points at the server.
 
@@ -77,9 +79,19 @@ this step and report what was set up, without passwords or keys.
 
 Each of these is Adam's decision, in this order:
 
-1. Point the domain at the VPS. Change only the website records (the domain itself and
-   `www`), and remove or update any AAAA records for them, or the certificate request can
-   fail. Leave nameservers, MX and other mail records alone, because email uses them.
+1. Point the domain at the VPS. Adam makes these changes in Squarespace's DNS settings;
+   the project thread has the current values, for going back.
+   - Before changing anything, list every record at the domain and `www`, including the
+     `HTTPS` type. An `HTTPS` record can carry the old site's addresses, and browsers
+     follow it.
+   - Remove the old website records only: A, AAAA and `HTTPS` at the domain itself, and
+     the CNAME at `www`.
+   - Add an A record for the domain (`@`) and one for `www`, both with the server's public
+     IPv4 address and a TTL of 5 minutes. An address starting with 100.64 to 100.127 is
+     Tailscale's and doesn't work for visitors.
+   - Leave nameservers, MX, TXT and any other records alone, because email uses them.
+   - Keep the old website running until the new one is confirmed. Some visitors still
+     reach it for a few hours, and going back depends on it.
 2. When both names resolve to the server, set `PUBLIC=true` in `~/portfolio/.env` and run
    `docker compose up -d` in `~/portfolio`. Traefik then gets the certificate. Check that
    the other application still opens.
